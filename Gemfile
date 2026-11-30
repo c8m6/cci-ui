@@ -18,7 +18,7 @@ gem "json", ">= 2.9", "< 4"
 gem "fiddle", "~> 1.1"
 
 # Static analysis also runs when building the application image.
-gem "rubocop", "~> 1.92", require: false
+gem "rubocop", "~> 1.93", require: false
 gem "rubocop-rake", "~> 0.7", require: false
 
 # Security tools are used for development/CI, never loaded by the application.
