@@ -198,7 +198,7 @@ GEM
     puma (8.1.2)
       nio4r (~> 2.0)
     racc (1.8.1)
-    rack (3.2.8)
+    rack (3.2.9)
     rack-oauth2 (2.3.0)
       activesupport
       attr_required
@@ -338,7 +338,7 @@ DEPENDENCIES
   turbo-rails (~> 2.0)
 
 RUBY VERSION
-   ruby 3.4.11p137
+   ruby 3.4.13p195
 
 BUNDLED WITH
    2.4.19
