@@ -100,6 +100,7 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           context: .
+          pull: true
           load: true
           tags: ${{ env.TEST_IMAGE }}
           build-args: |
@@ -113,11 +114,11 @@ jobs:
       - name: Prepare security report directory
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: mkdir -p tmp/security/sarif
-      - uses: ruby/setup-ruby@7f797815d8adceb1c412e7abefdd1ab4abc47a5f # v1
+      - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1
         id: ruby
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         with:
-          ruby-version: '3.4'
+          ruby-version: '3.4.13'
           bundler-cache: true
       - name: Brakeman Rails security analysis
         if: ${{ !cancelled() && steps.ruby.outcome == 'success' }}
