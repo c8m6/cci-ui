@@ -51,6 +51,7 @@ The release workflow always performs this full validation before publishing:
 ```console
 docker build -t cci-ui:ci .
 docker compose -f compose.ci.yml up --wait db consul
+docker compose -f compose.ci.yml run --rm app ruby test/container_privileges.rb
 docker compose -f compose.ci.yml run --rm app ruby bin/rails db:prepare test
 docker compose -f compose.ci.yml down --volumes
 ```

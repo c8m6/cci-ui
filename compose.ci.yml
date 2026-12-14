@@ -32,6 +32,8 @@ services:
       timeout: 5s
       retries: 30
   app:
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
     image: ${TEST_IMAGE:-cci-ui:ci}
     environment:
       RAILS_ENV: test
