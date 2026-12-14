@@ -111,6 +111,24 @@ heavyweight workflow is scheduled. Dependabot alerts, Secret Scanning and
 private vulnerability reporting remain separate security settings.
 
 BuildKit uses a GitHub Actions cache for unchanged layers in full validation.
+The multi-stage Dockerfile builds gems, runs RuboCop and compiles assets in a
+build stage. The final stage starts from the same Ruby slim base and copies
+the application, compiled assets and runtime gems. Compilers, development
+headers and the `build` gem group (RuboCop) are excluded. PostgreSQL, libffi
+and zlib runtime libraries remain available to native extensions. The build
+stage can be inspected with `docker build --target build -t cci-ui:build .`.
+The RuboCop Rake task is registered only when its gem group is available;
+database preparation and other Rails tasks work in the runtime image.
+
+Both stages remove the base image's separate default JSON implementation
+while retaining the locked, patched gem. The final image verifies JSON in
+plain and bundled Ruby, native library loading, absence of build packages
+and execution as `certui` (UID 10001). These checks run after the OS refresh.
+The existing Ruby 4 container smoke workflow also builds this final stage
+and checks production HTTP startup. Package removal reduces image contents;
+it does not patch the deployment host's kernel or eliminate every upstream
+distribution advisory. Compare immutable images using the same Trivy database.
+
 The Dockerfile sets
 version, revision, build time, and OCI metadata after dependency installation,
 RuboCop, and asset compilation. Changing release metadata alone therefore reuses

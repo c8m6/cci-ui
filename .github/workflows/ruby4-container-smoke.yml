@@ -6,10 +6,14 @@ on:
       - Dockerfile
       - Gemfile
       - Gemfile.lock
+      - Rakefile
       - bin/start
       - bin/puma
       - config/puma.rb
       - config/build.yml
+      - script/remove_default_json.rb
+      - test/container_json.rb
+      - test/container_runtime.rb
       - test/production.yml
       - config.example.yml
       - .github/workflows/ruby4-container-smoke.yml
