@@ -142,6 +142,28 @@ to block publication when the resulting image contains fixable HIGH or CRITICAL 
 For local security validation, supply a new `OS_PACKAGE_REFRESH` build argument to
 force this step to execute instead of reusing its cached layer.
 
+After the refresh, the runtime stage purges the unused `mount` and `login`
+packages without removing their shared dependencies or Debian Essential
+packages. It then strips SUID/SGID bits from regular files. This order prevents
+package updates from restoring privileged executables. The final-image test
+rejects either package and any remaining SUID/SGID files under `/usr`.
+Debian marks `login` as `Protected`, so APT requires its explicit removal
+override. Before using that override, the build checks a simulated removal
+plan and fails unless it contains exactly `login` and `mount`. It does not
+autoremove shared dependencies, remove `login.defs` or bypass dependency checks.
+
+All shipped Compose configurations drop Linux capabilities and enable
+`no-new-privileges` for CCI-UI application containers. Image tests and the
+production smoke check also verify the effective runtime policy with
+`ruby test/container_privileges.rb`. This runtime restriction must be supplied
+by the orchestrator; the image alone cannot set it. Direct Docker invocations
+should include `--cap-drop ALL --security-opt no-new-privileges:true`.
+These restrictions retain the `certui` identity, normal network access and
+the existing writable application/data directories. Docker and the host still
+provide volume mounts; CCI-UI does not mount filesystems or switch Unix users.
+Package findings can remain on shared libraries even after an unused executable
+is removed. Privilege restrictions reduce exposure without suppressing findings.
+
 Each published release creates `DOCKERHUB_IMAGE:<release tag>`. A successful
 **stable** release (a version tag without `-alpha`, `-beta` or `-rc`)
 additionally updates the mutable `DOCKERHUB_IMAGE:latest` alias using the

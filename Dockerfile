@@ -27,11 +27,20 @@ RUN ruby script/remove_default_json.rb
 RUN useradd --create-home --uid 10001 certui && mkdir -p tmp log && chown -R certui:certui /app
 # Refresh OS security updates in a late layer to preserve cached gems and assets.
 # The release workflow changes this argument on every attempt.
+# Debian marks login as Protected. Permit its intentional removal only after
+# checking that APT's complete removal plan contains exactly these two packages.
+# Strip SUID/SGID bits in this same layer after updates can restore them.
 ARG OS_PACKAGE_REFRESH=local
 RUN echo "Refreshing OS packages for ${OS_PACKAGE_REFRESH}" && \
     apt-get update && \
     DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends && \
-    rm -rf /var/lib/apt/lists/*
+    apt-get --simulate purge mount login > /tmp/cci-removal-plan && \
+    awk '/^(Remv|Purg) / {print $2}' /tmp/cci-removal-plan | sort > /tmp/cci-removal-packages && \
+    printf 'login\nmount\n' | diff -u - /tmp/cci-removal-packages && \
+    DEBIAN_FRONTEND=noninteractive apt-get purge -y --allow-remove-essential mount login && \
+    rm /tmp/cci-removal-plan /tmp/cci-removal-packages && \
+    rm -rf /var/lib/apt/lists/* && \
+    find / -xdev -type f -perm /6000 -exec chmod a-s {} +
 # Keep changing release metadata after the expensive build layers.
 ARG APP_VERSION=development
 ARG APP_REVISION=unknown

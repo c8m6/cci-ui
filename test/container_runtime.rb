@@ -4,6 +4,7 @@
 require "English"
 require "etc"
 require "fiddle"
+require "find"
 require "pg"
 require "puma"
 require "zlib"
@@ -23,8 +24,13 @@ packages.each_line do |line|
   name, status = line.split
   next unless status == "installed"
 
+  abort "Unused login or mount package remains: #{name}" if %w[mount login].include?(name)
   if name.end_with?("-dev") || name.match?(/\A(?:build-essential|binutils.*|gcc(?:-\d+)?|g\+\+(?:-\d+)?|make)\z/)
     abort "Build package remains: #{name}"
   end
+end
+Find.find("/usr") do |path|
+  stat = File.lstat(path)
+  abort "SUID/SGID file remains: #{path}" if stat.file? && stat.mode.anybits?(0o6000)
 end
 puts "Runtime packaging, unprivileged user and native libraries verified"

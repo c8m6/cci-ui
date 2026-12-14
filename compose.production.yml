@@ -19,6 +19,8 @@ services:
       retries: 15
     restart: unless-stopped
   web:
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
     healthcheck:
       test:
       - CMD
@@ -50,6 +52,8 @@ services:
         condition: service_completed_successfully
     restart: unless-stopped
   migrate:
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
     image: ${CCI_IMAGE:-cci-ui:local}
     command:
     - ruby
@@ -72,6 +76,8 @@ services:
     - ${CCI_SECRETS_PATH:-./secrets}:/run/secrets:ro
     - ${CCI_TLS_PATH:-./tls}:/run/tls:ro
   indexer:
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
     image: ${CCI_IMAGE:-cci-ui:local}
     command:
     - ruby
