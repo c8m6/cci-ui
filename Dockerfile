@@ -3,7 +3,7 @@ WORKDIR /app
 
 FROM base AS build
 ENV BUNDLE_WITHOUT=development:test
-RUN apt-get update && apt-get install -y --no-install-recommends build-essential libpq-dev zlib1g && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential libffi-dev libpq-dev zlib1g && rm -rf /var/lib/apt/lists/*
 COPY Gemfile Gemfile.lock ./
 RUN bundle install && bundle clean --force
 COPY script/remove_default_json.rb script/remove_default_json.rb
