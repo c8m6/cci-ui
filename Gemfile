@@ -9,7 +9,7 @@ gem "pg", "~> 1.7"
 gem "propshaft", "~> 1.1"
 gem "puma", "~> 8.2"
 gem "rails", "~> 8.1.4"
-gem "rubyzip", "~> 3.7"
+gem "rubyzip", "~> 3.9"
 gem "stimulus-rails", "~> 1.3"
 gem "turbo-rails", "~> 2.0"
 # Rails >= 8.1.4 supports JSON 3 keyword options in ActiveSupport::JSON.decode.
