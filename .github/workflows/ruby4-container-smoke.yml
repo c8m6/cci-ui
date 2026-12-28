@@ -14,6 +14,12 @@ on:
       - script/remove_default_json.rb
       - test/container_json.rb
       - test/container_runtime.rb
+      - test/container_privileges.rb
+      - compose.yml
+      - compose.production.yml
+      - compose.full.yml
+      - compose.ci.yml
+      - script/screenshots/compose.yml
       - test/production.yml
       - config.example.yml
       - .github/workflows/ruby4-container-smoke.yml
@@ -54,13 +60,16 @@ jobs:
       - name: Prepare database with the production image
         run: |
           docker run --rm --network cci-ruby4-smoke \
+            --cap-drop ALL --security-opt no-new-privileges:true \
             -e RAILS_ENV=production -e CCI_CONFIG_FILE=/app/test/production.yml \
-            cci-ui:ruby4-smoke bundle exec rails db:prepare
+            cci-ui:ruby4-smoke sh -c 'ruby test/container_privileges.rb && exec bundle exec rails db:prepare'
       - name: Start production entrypoint and check HTTP readiness
         run: |
           docker run -d --name cci-ruby4-web --network cci-ruby4-smoke \
+            --cap-drop ALL --security-opt no-new-privileges:true \
             -e RAILS_ENV=production -e CCI_CONFIG_FILE=/app/test/production.yml \
             cci-ui:ruby4-smoke
+          docker exec cci-ruby4-web ruby test/container_privileges.rb
           docker exec cci-ruby4-web ruby -rnet/http -e '
             abort "Expected Ruby 4" unless RUBY_VERSION.start_with?("4.0.")
             50.times do
@@ -82,11 +91,27 @@ jobs:
             abort "Production HTTP startup failed"
           '
 
+      - name: Start restricted indexer and verify a completed refresh
+        run: |
+          docker run -d --name cci-ruby4-indexer --network cci-ruby4-smoke \
+            --cap-drop ALL --security-opt no-new-privileges:true \
+            -e RAILS_ENV=production -e CCI_CONFIG_FILE=/app/test/production.yml \
+            cci-ui:ruby4-smoke ruby bin/indexer
+          docker exec cci-ruby4-indexer ruby test/container_privileges.rb
+          for i in $(seq 1 30); do
+            docker logs cci-ruby4-indexer > "$RUNNER_TEMP/cci-indexer.log" 2>&1
+            if grep -F '"message":"Index refresh completed"' "$RUNNER_TEMP/cci-indexer.log"; then exit 0; fi
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/cci-indexer.log"
+          exit 1
+
       - name: Inspect logs and clean up
         if: always()
         run: |
           docker logs cci-ruby4-web 2>&1 || true
+          docker logs cci-ruby4-indexer 2>&1 || true
           docker logs cci-ruby4-postgres 2>&1 || true
           docker logs cci-ruby4-consul 2>&1 || true
-          docker rm -f cci-ruby4-web cci-ruby4-consul cci-ruby4-postgres 2>/dev/null || true
+          docker rm -f cci-ruby4-web cci-ruby4-indexer cci-ruby4-consul cci-ruby4-postgres 2>/dev/null || true
           docker network rm cci-ruby4-smoke 2>/dev/null || true

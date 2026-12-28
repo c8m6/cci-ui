@@ -32,6 +32,8 @@ services:
       timeout: 3s
       retries: 30
   puppetdb:
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
     build: ../..
     image: cci-ui-screenshots:local
     command:
@@ -44,6 +46,8 @@ services:
     - tcp://0.0.0.0:8080
     - script/screenshots/puppetdb.ru
   web:
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
     build: ../..
     image: cci-ui-screenshots:local
     command:

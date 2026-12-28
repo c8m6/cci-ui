@@ -175,6 +175,7 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           docker compose -f compose.ci.yml up --wait db consul
+          docker compose -f compose.ci.yml run --rm app ruby test/container_privileges.rb
           docker compose -f compose.ci.yml run --rm app ruby bin/rails db:prepare test
       - name: Stop test services
         if: always()

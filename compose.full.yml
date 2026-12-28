@@ -1,6 +1,8 @@
 # External PostgreSQL, Consul and OIDC; edit config.yml and mounts before use.
 name: cci-ui-full
 x-app: &app
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
   image: cci-ui:local
   environment:
     RAILS_ENV: production

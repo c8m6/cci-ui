@@ -66,6 +66,7 @@ Use the disposable services and synthetic configuration, never production data:
 ```console
 docker build -t cci-ui:ci .
 docker compose -f compose.ci.yml up -d --wait db consul
+docker compose -f compose.ci.yml run --rm app ruby test/container_privileges.rb
 docker compose -f compose.ci.yml run --rm app ruby bin/rails db:prepare test
 docker compose -f compose.ci.yml down --volumes
 ```

@@ -37,6 +37,8 @@ services:
       timeout: 5s
       retries: 15
   web:
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
     build: .
     healthcheck:
       test:
@@ -64,6 +66,8 @@ services:
       migrate:
         condition: service_completed_successfully
   migrate:
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
     build: .
     command:
     - ruby
@@ -84,6 +88,8 @@ services:
       bind:
         create_host_path: false
   indexer:
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
     build: .
     command:
     - ruby
